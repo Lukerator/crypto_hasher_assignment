@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"strings"
 
 	"codeberg.org/puregotk/puregotk/v4/adw"
 	"codeberg.org/puregotk/puregotk/v4/gdk"
@@ -18,12 +19,11 @@ func Activate(app *gtk.Application) {
 
 	win.SetTitle("Hasher")
 	win.SetDefaultSize(600, 530)
-	win.SetSizeRequest(300, 530)
+	win.SetSizeRequest(450, 530)
 
 	toolbarView := adw.NewToolbarView()
 
 	headerBar := adw.NewHeaderBar()
-	toolbarView.AddTopBar(&headerBar.Widget)
 
 	page := adw.NewPreferencesPage()
 
@@ -139,6 +139,50 @@ func Activate(app *gtk.Application) {
 	page.Add(inputGroup)
 	page.Add(outputGroup)
 
+	computeBtn := gtk.NewButtonWithLabel("Compute")
+
+	computeFnc := func(gtk.Button) {
+		alg := algs[algComboRow.GetSelected()]
+
+		var key []byte
+		if hmacExpander.GetEnableExpansion() {
+			key = []byte(keyRow.GetText())
+		}
+
+		var output string
+		var err error
+
+		if fileSwitch.GetActive() {
+			if selectedFile == "" {
+				resultRow.SetSubtitle("Error: please choose a file first")
+				return
+			}
+			f, openErr := os.Open(selectedFile)
+			if openErr != nil {
+				resultRow.SetSubtitle("Error: " + openErr.Error())
+				return
+			}
+			defer f.Close()
+
+			output, err = ComputeHash(alg, f, key)
+		} else {
+			output, err = ComputeHash(alg, strings.NewReader(textRow.GetText()), key)
+		}
+
+		output = strings.ToUpper(output)
+
+		if err != nil {
+			resultRow.SetSubtitle("Error: " + err.Error())
+			return
+		}
+
+		resultRow.SetSubtitle(output)
+	}
+
+	computeBtn.ConnectClicked(&computeFnc)
+	headerBar.PackEnd(&computeBtn.Widget)
+
+	toolbarView.AddTopBar(&headerBar.Widget)
 	toolbarView.SetContent(&page.Widget)
 
 	win.SetContent(&toolbarView.Widget)

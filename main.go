@@ -83,7 +83,6 @@ func Activate(app *gtk.Application) {
 	textRow.SetTitle("Input text")
 
 	fileRow := adw.NewActionRow()
-	fileRow.SetVisible(false)
 	fileRow.SetTitle("Input file")
 	fileRow.SetSubtitle("No file chosen")
 
@@ -91,13 +90,30 @@ func Activate(app *gtk.Application) {
 	browseBtn.SetValign(gtk.AlignCenterValue)
 	fileRow.AddSuffix(&browseBtn.Widget)
 
-	inputGroup.Add(&textRow.Widget)
-	inputGroup.Add(&fileRow.Widget)
+	textList := gtk.NewListBox()
+	textList.AddCssClass("boxed-list")
+	textList.Append(&textRow.Widget)
+
+	fileList := gtk.NewListBox()
+	fileList.AddCssClass("boxed-list")
+	fileList.Append(&fileRow.Widget)
+
+	inputStack := gtk.NewStack()
+	inputStack.SetTransitionType(gtk.StackTransitionTypeCrossfadeValue)
+	inputStack.SetTransitionDuration(200)
+
+	inputStack.AddNamed(&textList.Widget, "text")
+	inputStack.AddNamed(&fileList.Widget, "file")
+	inputStack.SetVisibleChildName("text")
+
+	inputGroup.Add(&inputStack.Widget)
 
 	fileModeFnc := func(_ gobject.Object, _ uintptr) {
-		fileMode := fileSwitch.GetActive()
-		fileRow.SetVisible(fileMode)
-		textRow.SetVisible(!fileMode)
+		if fileSwitch.GetActive() {
+			inputStack.SetVisibleChildName("file")
+		} else {
+			inputStack.SetVisibleChildName("text")
+		}
 	}
 
 	fileSwitch.ConnectNotify(&fileModeFnc)

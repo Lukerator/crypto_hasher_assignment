@@ -12,7 +12,7 @@ import (
 )
 
 var selectedFile string
-var algs = []Algorithm{AlgMD5, AlgSHA1, AlgSHA256, AlgSHA384, AlgSHA512, AlgSHA3_256, AlgSHA3_384, AlgSHA3_512}
+var algs = []Algorithm{AlgMD5, AlgSHA1, AlgSHA224, AlgSHA256, AlgSHA384, AlgSHA512, AlgSHA3_224, AlgSHA3_256, AlgSHA3_384, AlgSHA3_512}
 
 func Activate(app *gtk.Application) {
 	win := adw.NewApplicationWindow(app)

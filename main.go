@@ -163,11 +163,11 @@ func Activate(app *gtk.Application) {
 				return
 			}
 
-			output, err = ComputeHash(alg, f, key)
+			output, err = ComputeHash(alg, f, key, hmacExpander.GetEnableExpansion())
 
 			f.Close()
 		} else {
-			output, err = ComputeHash(alg, strings.NewReader(textRow.GetText()), key)
+			output, err = ComputeHash(alg, strings.NewReader(textRow.GetText()), key, hmacExpander.GetEnableExpansion())
 		}
 
 		if err != nil {

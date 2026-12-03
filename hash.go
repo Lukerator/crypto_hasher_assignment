@@ -26,7 +26,7 @@ const (
 	AlgSHA3_512 Algorithm = "SHA3-512"
 )
 
-func getHasher(alg Algorithm, key []byte) (hash.Hash, error) {
+func getHasher(alg Algorithm, key []byte, hmacBool bool) (hash.Hash, error) {
 	var base func() hash.Hash
 
 	switch alg {
@@ -50,15 +50,15 @@ func getHasher(alg Algorithm, key []byte) (hash.Hash, error) {
 		return nil, fmt.Errorf("unsupported algorithm: %s", alg)
 	}
 
-	if len(key) > 0 {
+	if hmacBool {
 		return hmac.New(base, key), nil
 	}
 
 	return base(), nil
 }
 
-func ComputeHash(alg Algorithm, r io.Reader, key []byte) (string, error) {
-	h, err := getHasher(alg, key)
+func ComputeHash(alg Algorithm, r io.Reader, key []byte, hmacBool bool) (string, error) {
+	h, err := getHasher(alg, key, hmacBool)
 	if err != nil {
 		return "", err
 	}

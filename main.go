@@ -4,6 +4,7 @@ import (
 	"os"
 
 	"codeberg.org/puregotk/puregotk/v4/adw"
+	"codeberg.org/puregotk/puregotk/v4/gdk"
 	"codeberg.org/puregotk/puregotk/v4/gio"
 	"codeberg.org/puregotk/puregotk/v4/gobject"
 	"codeberg.org/puregotk/puregotk/v4/gtk"
@@ -16,7 +17,8 @@ func Activate(app *gtk.Application) {
 	win := adw.NewApplicationWindow(app)
 
 	win.SetTitle("Hasher")
-	win.SetDefaultSize(600, 600)
+	win.SetDefaultSize(600, 530)
+	win.SetSizeRequest(300, 530)
 
 	toolbarView := adw.NewToolbarView()
 
@@ -114,6 +116,24 @@ func Activate(app *gtk.Application) {
 	browseBtn.ConnectClicked(&browseFnc)
 
 	outputGroup := adw.NewPreferencesGroup()
+	outputGroup.SetTitle("Output")
+
+	resultRow := adw.NewActionRow()
+	resultRow.SetSubtitle("Hash result")
+	resultRow.SetSubtitleSelectable(false)
+
+	copyBtn := gtk.NewButtonFromIconName("edit-copy-symbolic")
+	copyBtn.SetValign(gtk.AlignCenterValue)
+	copyBtn.SetTooltipText("Copy hash")
+
+	copyFnc := func(gtk.Button) {
+		clipboard := gdk.DisplayGetDefault().GetClipboard()
+		clipboard.SetText(resultRow.GetSubtitle())
+	}
+	copyBtn.ConnectClicked(&copyFnc)
+
+	resultRow.AddSuffix(&copyBtn.Widget)
+	outputGroup.Add(&resultRow.Widget)
 
 	page.Add(algGroup)
 	page.Add(inputGroup)

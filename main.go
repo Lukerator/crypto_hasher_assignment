@@ -162,19 +162,20 @@ func Activate(app *gtk.Application) {
 				resultRow.SetSubtitle("Error: " + openErr.Error())
 				return
 			}
-			defer f.Close()
 
 			output, err = ComputeHash(alg, f, key)
+
+			f.Close()
 		} else {
 			output, err = ComputeHash(alg, strings.NewReader(textRow.GetText()), key)
 		}
-
-		output = strings.ToUpper(output)
 
 		if err != nil {
 			resultRow.SetSubtitle("Error: " + err.Error())
 			return
 		}
+
+		output = strings.ToUpper(output)
 
 		resultRow.SetSubtitle(output)
 	}

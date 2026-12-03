@@ -46,6 +46,17 @@ func Activate(app *gtk.Application) {
 	hmacExpander.SetShowEnableSwitch(true)
 	hmacExpander.SetEnableExpansion(false)
 
+	expandFnc := func(_ gobject.Object, _ uintptr) {
+		if hmacExpander.GetExpanded() {
+			win.SetDefaultSize(600, 590)
+			win.SetSizeRequest(600, 590)
+		} else {
+			win.SetDefaultSize(600, 530)
+			win.SetSizeRequest(450, 530)
+		}
+	}
+	hmacExpander.ConnectNotify(&expandFnc)
+
 	keyRow := adw.NewPasswordEntryRow()
 	keyRow.SetTitle("Secret Key")
 	hmacExpander.AddRow(&keyRow.Widget)

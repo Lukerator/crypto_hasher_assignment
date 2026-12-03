@@ -1,0 +1,7 @@
+/hasher
+/bin/
+
+*.test
+*.out
+
+.env

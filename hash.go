@@ -7,8 +7,10 @@ import (
 	"crypto/sha256"
 	"crypto/sha3"
 	"crypto/sha512"
+	"encoding/hex"
 	"fmt"
 	"hash"
+	"io"
 )
 
 type Algorithm string
@@ -53,4 +55,17 @@ func getHasher(alg Algorithm, key []byte) (hash.Hash, error) {
 	}
 
 	return base(), nil
+}
+
+func ComputeHash(alg Algorithm, r io.Reader, key []byte) (string, error) {
+	h, err := getHasher(alg, key)
+	if err != nil {
+		return "", err
+	}
+
+	if _, err := io.Copy(h, r); err != nil {
+		return "", err
+	}
+
+	return hex.EncodeToString(h.Sum(nil)), nil
 }

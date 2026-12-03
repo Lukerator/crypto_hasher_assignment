@@ -49,7 +49,7 @@ func Activate(app *gtk.Application) {
 	expandFnc := func(_ gobject.Object, _ uintptr) {
 		if hmacExpander.GetExpanded() {
 			win.SetDefaultSize(600, 590)
-			win.SetSizeRequest(600, 590)
+			win.SetSizeRequest(450, 590)
 		} else {
 			win.SetDefaultSize(600, 530)
 			win.SetSizeRequest(450, 530)

@@ -5,9 +5,11 @@ import (
 
 	"codeberg.org/puregotk/puregotk/v4/adw"
 	"codeberg.org/puregotk/puregotk/v4/gio"
+	"codeberg.org/puregotk/puregotk/v4/gobject"
 	"codeberg.org/puregotk/puregotk/v4/gtk"
 )
 
+var selectedFile string
 var algs = []Algorithm{AlgMD5, AlgSHA1, AlgSHA256, AlgSHA384, AlgSHA512, AlgSHA3_256, AlgSHA3_384, AlgSHA3_512}
 
 func Activate(app *gtk.Application) {
@@ -50,6 +52,67 @@ func Activate(app *gtk.Application) {
 	algGroup.Add(&hmacExpander.Widget)
 
 	inputGroup := adw.NewPreferencesGroup()
+	inputGroup.SetTitle("Input")
+
+	modeBox := gtk.NewBox(gtk.OrientationHorizontalValue, 8)
+	modeBox.SetValign(gtk.AlignCenterValue)
+
+	modeLabel := gtk.NewLabel("File Mode")
+	fileSwitch := gtk.NewSwitch()
+	fileSwitch.SetValign(gtk.AlignCenterValue)
+
+	modeBox.Append(&modeLabel.Widget)
+	modeBox.Append(&fileSwitch.Widget)
+
+	inputGroup.SetHeaderSuffix(&modeBox.Widget)
+
+	textRow := adw.NewEntryRow()
+	textRow.SetTitle("Input text")
+
+	fileRow := adw.NewActionRow()
+	fileRow.SetVisible(false)
+	fileRow.SetTitle("Input file")
+	fileRow.SetSubtitle("No file chosen")
+
+	browseBtn := gtk.NewButtonWithLabel("Browse...")
+	browseBtn.SetValign(gtk.AlignCenterValue)
+	fileRow.AddSuffix(&browseBtn.Widget)
+
+	inputGroup.Add(&textRow.Widget)
+	inputGroup.Add(&fileRow.Widget)
+
+	fileModeFnc := func(_ gobject.Object, _ uintptr) {
+		fileMode := fileSwitch.GetActive()
+		fileRow.SetVisible(fileMode)
+		textRow.SetVisible(!fileMode)
+	}
+
+	fileSwitch.ConnectNotify(&fileModeFnc)
+
+	browseFnc := func(gtk.Button) {
+		dialog := gtk.NewFileDialog()
+		dialog.SetTitle("Choose a File")
+
+		var cb gio.AsyncReadyCallback
+		cb = func(_ uintptr, res uintptr, _ uintptr) {
+			asyncRes := &gio.AsyncResultBase{Ptr: res}
+			file, err := dialog.OpenFinish(asyncRes)
+			if err != nil {
+				return
+			}
+
+			selectedFile = file.GetPath()
+			fileRow.SetSubtitle(file.GetBasename())
+
+			filePtr := gobject.Object{Ptr: file.Ptr}
+			filePtr.Unref()
+		}
+
+		dialog.Open(&win.Window, nil, &cb, 0)
+	}
+
+	browseBtn.ConnectClicked(&browseFnc)
+
 	outputGroup := adw.NewPreferencesGroup()
 
 	page.Add(algGroup)
